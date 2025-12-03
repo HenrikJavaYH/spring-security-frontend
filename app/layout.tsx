@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+//Ctrl ? shift + p
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -26,8 +28,19 @@ export default function RootLayout({
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
+      > 
+      <section className="h-screen flex flex-col">
+      {/*Navigation bar*/}
+        <nav className="flex justify-center p-4">
+          <h1>above all pages</h1>
+        </nav>
+        {/*app*/}
+        <div className="bg-gray-900 flex-1">{children}</div>
+        
+
+        {/*footer*/}
+        <footer className="flex justify-center p-4">Some copyright</footer>
+        </section>
       </body>
     </html>
   );
