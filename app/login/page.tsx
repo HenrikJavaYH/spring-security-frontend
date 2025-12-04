@@ -1,60 +1,56 @@
-'use client'
+"use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiFetch } from "../_utils/apiFetch";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { Button } from "@/app/_components/button.component"
-import { useState } from "react"
-
-export default function Page() {
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<boolean>(false)
+export default function LoginPage() {
+  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const login = async () => {
-    setError(null)
-    setSuccess(false)
+    setError(null);
 
-    try {
-      // TODO - Change to apiFetch() utility
-      const res = await fetch("http://localhost:8080/login", {
-        method: "POST",
-        credentials: "include", // Include Cookies
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      })
+    const res = await apiFetch("/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    });
 
-      if (!res.ok) {
-        const errorBody = await res.text() // try to read message
-        setError(errorBody || "Login failed.")
-        return
-      }
-
-      setSuccess(true)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (err) {
-      setError("Network error: backend unreachable")
+    if (!res) {
+      setError("Network error");
+      return;
     }
-  }
+
+    if (!res.ok) {
+      const text = await res.text();
+      setError(text || "Login failed");
+      return;
+    }
+
+    // Login lyckades → redirect till /todos
+    router.push("/todos");
+  };
 
   return (
-    <div className="flex flex-col gap-4 max-w-sm mx-auto p-6">
+    <div className="max-w-sm mx-auto p-6 flex flex-col gap-4">
       <h1 className="text-xl font-bold">Login</h1>
 
       <input
         type="text"
         placeholder="Username"
+        className="border p-2 rounded"
         value={username}
         onChange={(e) => setUsername(e.target.value)}
-        className="border p-2 rounded"
       />
 
       <input
         type="password"
         placeholder="Password"
+        className="border p-2 rounded"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        className="border p-2 rounded"
       />
 
       <button
@@ -65,7 +61,8 @@ export default function Page() {
       </button>
 
       {error && <p className="text-red-500">{error}</p>}
-      {success && <p className="text-green-500">Logged in!</p>}
     </div>
-  )
+  );
 }
+
+
