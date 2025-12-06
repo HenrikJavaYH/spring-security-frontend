@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "../_utils/apiFetch";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -60,9 +61,15 @@ export default function LoginPage() {
         Login
       </button>
 
+      <div className="text-sm">
+  Har du inget konto?
+  <Link href="/register" className="text-blue-500 underline ml-1">
+    Skapa konto
+  </Link>
+</div>
+
+
       {error && <p className="text-red-500">{error}</p>}
     </div>
   );
 }
-
-

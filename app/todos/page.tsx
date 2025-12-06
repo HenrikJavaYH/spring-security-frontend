@@ -137,7 +137,10 @@ export default function TodosPage() {
     if (!res || !res.ok) {
       alert("Error deleting todo")
       return
-    }
+    } alert("Todo deleted")
+      
+      
+    
 
     loadTodos()
   }
@@ -176,7 +179,7 @@ export default function TodosPage() {
       {/* List Todos */}
       <ul className="flex flex-col gap-3">
         {todos.map((todo) => (
-          <li key={todo.id} className="border p-4 bg-white rounded shadow">
+          <li key={todo.id} className="border p-4 bg-black rounded shadow text-white">
 
             {/* If editing this todo */}
             {editingId === todo.id ? (
