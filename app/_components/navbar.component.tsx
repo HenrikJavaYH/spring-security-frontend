@@ -1,39 +1,60 @@
-/*
-// app/components/Navbar.tsx
-'use client'
+"use client";
 
-import { useAuth } from "@/providers/authprovider/page";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/_utils/apiFetch";
 import { useRouter } from "next/navigation";
 
+type UserInfo = {
+  username: string;
+  roles: { authority: string }[];
+};
 
-export default function Navbar() {
-  const { user, loading, logout } = useAuth();
+export default function NavBar() {
+  const [user, setUser] = useState<UserInfo | null>(null);
   const router = useRouter();
 
-  const onLogout = async () => {
-    await logout();
-    router.push("/logout");
+  useEffect(() => {
+    async function loadUser() {
+      const res = await apiFetch("/api/auth/me");
+      if (res?.ok) {
+        const data = await res.json();
+        setUser(data);
+      } else {
+        setUser(null);
+      }
+    }
+    loadUser();
+  }, []);
+
+  const logout = async () => {
+    const res = await apiFetch("/api/logout", { method: "POST" });
+    if (res && res.ok) {
+      router.push("/logout"); // redirect till logout-page med meddelande
+    }
   };
 
+  const isAdmin = user?.roles?.some(r => r.authority === "ROLE_ADMIN");
+
   return (
-    <nav className="w-full bg-slate-100 p-3 shadow flex justify-between items-center">
-      <div className="flex items-center gap-4">
-        <Link href="/todos" className="font-semibold">Todos</Link>
-        <Link href="/profile">Profile</Link>
-        <Link href="/register">Register</Link>
+    <nav className="flex justify-between p-4 bg-gray-200 mb-4">
+      <div className="flex gap-4">
+        <Link href="/todos">Todos</Link>
+        {isAdmin && <Link href="/admin">Admin</Link>}
       </div>
 
-      <div className="flex items-center gap-4">
-        {!loading && user ? (
-          <>
-            <span className="text-sm">Logged in as <strong>{user.username}</strong></span>
-            <button onClick={onLogout} className="bg-red-500 text-white px-3 py-1 rounded">Logout</button>
-          </>
+      <div>
+        {!user ? (
+          <Link href="/login" className="text-blue-600 underline">Login</Link>
         ) : (
-          <Link href="/login" className="bg-blue-500 text-white px-3 py-1 rounded">Login</Link>
+          <button
+            onClick={logout}
+            className="text-red-600 underline"
+          >
+            Logout ({user.username})
+          </button>
         )}
       </div>
     </nav>
   );
-}*/
+}

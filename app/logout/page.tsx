@@ -1,41 +1,31 @@
 
-/*
-// app/logout/page.tsx
-'use client'
+
+"use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch } from "../_utils/apiFetch";
-import { useAuth } from "@/providers/authprovider/page";
-
+import { apiFetch } from "@/_utils/apiFetch";
 
 export default function LogoutPage() {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const router = useRouter();
-  const { refreshUser } = useAuth();
-  const [done, setDone] = useState(false);
+  const [message, setMessage] = useState("Logging out…");
 
   useEffect(() => {
-    (async () => {
-      await apiFetch("/auth/logout", { method: "POST" });
-      await refreshUser();
-      setDone(true);
-      // keep user on page, or redirect:
-      // router.push("/login");
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    async function doLogout() {
+      const res = await apiFetch("/api/logout", { method: "POST" });
+      if (res?.ok) {
+        const data = await res.json();
+        setMessage(data.message);
+      } else {
+        setMessage("Could not log out, try again.");
+      }
+    }
+
+    doLogout();
   }, []);
 
   return (
-    <div className="max-w-md mx-auto p-6">
-      {done ? (
-        <>
-          <h2 className="text-xl font-bold">You are logged out</h2>
-          <p>Thanks — you have been logged out.</p>
-        </>
-      ) : (
-        <p>Logging out…</p>
-      )}
+    <div className="max-w-md mx-auto p-6 text-center">
+      <h1 className="text-xl font-bold">{message}</h1>
+      <p>Du kan nu stänga fönstret eller logga in igen.</p>
     </div>
   );
-} */
+}
